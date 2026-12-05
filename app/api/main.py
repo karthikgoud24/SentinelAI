@@ -45,14 +45,18 @@ app = FastAPI(
     version="0.2.0",
 )
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
-            "https://sentinelai-frontend-nu.vercel.app"
-            "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
+            "https://sentinelai-frontend-nu.vercel.app,"
+            "http://localhost:5173,"
+            "http://127.0.0.1:5173,"
+            "http://localhost:3000,"
+            "http://127.0.0.1:3000",
         ).split(",")
         if origin.strip()
     ],
@@ -60,6 +64,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 classifier = FraudClassifier()
 _currency_tracker = None
