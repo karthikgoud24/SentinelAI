@@ -51,6 +51,7 @@ app.add_middleware(
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
+            "https://sentinelai-frontend-nu.vercel.app"
             "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
         ).split(",")
         if origin.strip()
