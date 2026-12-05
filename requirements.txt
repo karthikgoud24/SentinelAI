@@ -1,15 +1,24 @@
+
+# ==========================================
+# SentinelAI - Python Dependencies
+# Python 3.11
+# ==========================================
+
+# Backend
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
 pydantic==2.9.2
+python-multipart==0.0.9
+
+# Machine Learning
 scikit-learn==1.5.2
 pandas==2.2.3
 numpy==1.26.4
 joblib==1.4.2
-python-multipart==0.0.9
 
-# Deep Learning & Computer Vision (Currency Detection)
+# Deep Learning and Computer Vision
 tensorflow==2.15.0
-keras==3.0.5
+keras==2.15.0
 pillow==10.1.0
 opencv-python==4.8.1.78
 matplotlib==3.8.2
