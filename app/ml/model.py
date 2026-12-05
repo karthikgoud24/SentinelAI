@@ -55,10 +55,18 @@ def train_and_save(csv_path: str, text_col: str = "message", label_col: str = "l
     df[label_col] = pd.to_numeric(df[label_col], errors="coerce")
     df = df.dropna(subset=[text_col, label_col])
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        df[text_col].astype(str), df[label_col].astype(int),
-        test_size=0.2, random_state=42, stratify=df[label_col]
-    )
+    labels = df[label_col].astype(int)
+    smallest_class_count = int(labels.value_counts().min())
+    if len(df) >= 4 and smallest_class_count >= 2:
+        X_train, X_test, y_train, y_test = train_test_split(
+            df[text_col].astype(str), labels,
+            test_size=0.25, random_state=42, stratify=labels
+        )
+    else:
+        X_train, X_test, y_train, y_test = train_test_split(
+            df[text_col].astype(str), labels,
+            test_size=0.25, random_state=42
+        )
 
     pipeline = build_pipeline()
     pipeline.fit(X_train, y_train)

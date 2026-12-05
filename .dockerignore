@@ -9,6 +9,15 @@ __pycache__
 .mypy_cache
 .ruff_cache
 .DS_Store
+.env
+.env.*
+.git
+.github
+.codex
+model.json
+group1-shard*.bin
+data/*
+!data/sample_dataset.csv
 
 # Frontend dependencies and build output
 frontend/node_modules

@@ -26,11 +26,12 @@ class CurrencyDetectionModel:
     Uses EfficientNetB3 as backbone with fine-tuning.
     """
     
-    def __init__(self, img_size=256, weights_path='app/currency_detection/artifacts/currency_model.h5'):
+    def __init__(self, img_size=256, weights_path=None):
         self.img_size = img_size
-        self.weights_path = weights_path
-        if self.weights_path.endswith('.h5') and not self.weights_path.endswith('.weights.h5'):
-            self.weights_path = self.weights_path.replace('.h5', '.weights.h5')
+        if weights_path is None:
+            project_root = Path(__file__).resolve().parents[2]
+            weights_path = project_root / "app" / "currency_detection" / "artifacts" / "currency_model.weights.h5"
+        self.weights_path = str(weights_path)
         self.model = None
         self.history = None
         self.class_names = ['fake', 'real']  # Binary classification
@@ -151,22 +152,24 @@ class CurrencyDetectionModel:
         """Load checkpoints from either weights-only files or full model files."""
         path = Path(checkpoint_path)
         if not path.exists():
-            print(f"Checkpoint not found: {checkpoint_path}")
             return False
 
-        try:
-            self.model.load_weights(str(path))
-            print(f"Loaded weights from {path}")
-            return True
-        except Exception as first_error:
-            print(f"Could not load weights-only checkpoint: {first_error}")
+        if path.name.endswith(".weights.h5"):
             try:
-                loaded_model = keras.models.load_model(str(path), compile=False)
-                self.model.set_weights(loaded_model.get_weights())
-                print(f"Loaded full model weights from {path}")
+                self.model.load_weights(str(path))
                 return True
-            except Exception as second_error:
-                print(f"Failed to load checkpoint as full model: {second_error}")
+            except Exception:
+                return False
+
+        try:
+            loaded_model = keras.models.load_model(str(path), compile=False)
+            self.model.set_weights(loaded_model.get_weights())
+            return True
+        except Exception:
+            try:
+                self.model.load_weights(str(path))
+                return True
+            except Exception:
                 return False
 
     def train(self, train_generator, val_generator=None, epochs=50, callbacks=None):

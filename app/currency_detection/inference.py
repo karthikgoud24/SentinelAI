@@ -5,7 +5,6 @@ Utilities for Currency Detection Model Inference
 import cv2
 import numpy as np
 from pathlib import Path
-from tensorflow.keras.preprocessing import image
 from app.currency_detection.model import CurrencyDetectionModel
 from app.currency_detection.preprocessing import CurrencyPreprocessor
 from app.currency_detection.tracking import StableNoteTracker
@@ -14,8 +13,16 @@ from app.currency_detection.tracking import StableNoteTracker
 class CurrencyDetectionInference:
     """Inference wrapper for currency detection"""
     
-    def __init__(self, model_path='app/currency_detection/artifacts/currency_model.h5'):
-        self.model_path = model_path
+    def __init__(self, model_path=None):
+        if model_path:
+            self.model_path = str(model_path)
+        else:
+            project_root = Path(__file__).resolve().parents[2]
+            env_path = __import__("os").getenv("CURRENCY_MODEL_WEIGHTS")
+            if env_path:
+                self.model_path = str((project_root / env_path).resolve() if not Path(env_path).is_absolute() else env_path)
+            else:
+                self.model_path = str(project_root / "app" / "currency_detection" / "artifacts" / "currency_model.weights.h5")
         self.model = None
         self.preprocessor = CurrencyPreprocessor(target_size=256)
         self.tracker = StableNoteTracker(hold_frames=2, min_confidence=0.56)

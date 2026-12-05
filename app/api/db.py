@@ -1,5 +1,6 @@
 import json
 import sqlite3
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -49,6 +50,7 @@ connection.execute(
     """
 )
 connection.commit()
+_db_lock = threading.Lock()
 
 
 def _to_json(value):
@@ -60,20 +62,21 @@ def _to_json(value):
 
 def record_scan(scan_type: str, source: str, verdict: str | None, threat_level: str | None, confidence: float | None, payload: dict | None, result: dict | None):
     created_at = datetime.utcnow().isoformat() + "Z"
-    connection.execute(
-        "INSERT INTO scan_history (scan_type, source, verdict, threat_level, confidence, payload, result, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (
-            scan_type,
-            source,
-            verdict,
-            threat_level,
-            confidence,
-            _to_json(payload or {}),
-            _to_json(result or {}),
-            created_at,
-        ),
-    )
-    connection.commit()
+    with _db_lock:
+        connection.execute(
+            "INSERT INTO scan_history (scan_type, source, verdict, threat_level, confidence, payload, result, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                scan_type,
+                source,
+                verdict,
+                threat_level,
+                confidence,
+                _to_json(payload or {}),
+                _to_json(result or {}),
+                created_at,
+            ),
+        )
+        connection.commit()
 
 
 def get_scan_history(limit: int = 200, scan_type: str | None = None):

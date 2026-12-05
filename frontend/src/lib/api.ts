@@ -1,7 +1,15 @@
 import axios from 'axios'
 
+const configuredBaseUrl =
+  import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '') ||
+  'http://localhost:8000'
+
+const apiBaseUrl = configuredBaseUrl.endsWith('/api')
+  ? configuredBaseUrl
+  : `${configuredBaseUrl}/api`
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
+  baseURL: apiBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -20,8 +28,7 @@ export const fetchAnalytics = (scanType?: string) =>
   apiClient.get('/analytics', { params: { scan_type: scanType } })
 
 export const createWebSocket = () => {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
-  return new WebSocket(baseUrl.replace(/^http/, 'ws') + '/api/currency/live')
+  return new WebSocket(apiBaseUrl.replace(/^http/, 'ws') + '/currency/live')
 }
 
 export const fetchAlerts = (limit = 10) =>

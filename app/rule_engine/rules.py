@@ -131,7 +131,12 @@ def evaluate_rules(text: str) -> RuleResult:
             weighted_sum += weight + 0.05 * (len(hits) - 1)
         weight_total += weight
 
-    raw_score = weighted_sum / weight_total if weight_total else 0.0
-    rule_score = min(1.0, raw_score * 1.4)
+    if weighted_sum <= 0:
+        rule_score = 0.0
+    else:
+        # Combine independent scam signals instead of averaging them against every
+        # category in the rule catalog. Multiple strong signals should quickly
+        # raise the score without relying on one phrase alone.
+        rule_score = min(1.0, weighted_sum / 3.0)
 
     return RuleResult(rule_score=round(rule_score, 4), matched_signals=matched, category_hits=category_hits)

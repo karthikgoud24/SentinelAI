@@ -5,6 +5,8 @@ plugged in later behind the same extract_text_from_image(path) signature.
 """
 from PIL import Image
 import pytesseract
+import tempfile
+from pathlib import Path
 
 
 def extract_text_from_image(image_path: str) -> str:
@@ -22,14 +24,23 @@ def extract_text_from_pdf(pdf_path: str) -> str:
 
     doc = fitz.open(pdf_path)
     full_text = []
-    for page in doc:
-        text = page.get_text().strip()
-        if text:
-            full_text.append(text)
-        else:
-            # scanned page with no text layer -> rasterize and OCR
-            pix = page.get_pixmap(dpi=200)
-            img_path = "/tmp/_ocr_page.png"
-            pix.save(img_path)
-            full_text.append(extract_text_from_image(img_path))
-    return "\n".join(full_text).strip()
+    try:
+        for page in doc:
+            text = page.get_text().strip()
+            if text:
+                full_text.append(text)
+            else:
+                # scanned page with no text layer -> rasterize and OCR
+                pix = page.get_pixmap(dpi=200)
+                tmp_path = None
+                try:
+                    with tempfile.NamedTemporaryFile(delete=False, suffix=".png") as tmp:
+                        tmp_path = tmp.name
+                    pix.save(tmp_path)
+                    full_text.append(extract_text_from_image(tmp_path))
+                finally:
+                    if tmp_path:
+                        Path(tmp_path).unlink(missing_ok=True)
+        return "\n".join(full_text).strip()
+    finally:
+        doc.close()

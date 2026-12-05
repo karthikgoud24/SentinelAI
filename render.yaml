@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: sentinelai-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: CURRENCY_MODEL_ENABLED
+        value: false
+      - key: CURRENCY_INFERENCE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: MAX_IMAGE_UPLOAD_MB
+        value: "10"
+      - key: MAX_PDF_UPLOAD_MB
+        value: "20"

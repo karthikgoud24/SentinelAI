@@ -20,6 +20,8 @@ htmlcov/
 # Environment / secrets
 .env
 .env.*
+!.env.example
+!frontend/.env.example
 *.env
 
 # Logs and temporary output

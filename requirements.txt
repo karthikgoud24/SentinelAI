@@ -1,7 +1,7 @@
 
 # ==========================================
 # SentinelAI - Python Dependencies
-# Python 3.11
+# Supported deployment runtime: Python 3.11
 # ==========================================
 
 # Backend
@@ -15,10 +15,14 @@ scikit-learn==1.5.2
 pandas==2.2.3
 numpy==1.26.4
 joblib==1.4.2
+httpx==0.27.2
 
 # Deep Learning and Computer Vision
-tensorflow==2.15.0
-keras==2.15.0
+# TensorFlow 2.20.x uses the Keras 3 API. Do not add keras 2.x.
+tensorflow-cpu==2.20.0
+keras==3.12.0
 pillow==10.1.0
 opencv-python==4.8.1.78
 matplotlib==3.8.2
+pytesseract==0.3.13
+PyMuPDF==1.24.13

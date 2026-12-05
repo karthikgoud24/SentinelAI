@@ -7,7 +7,6 @@ from typing import Optional, Tuple
 import cv2
 import numpy as np
 
-from app.currency_detection.classifier import CurrencyClassifier
 from app.currency_detection.note_detector import NoteDetector
 from app.currency_detection.overlay_renderer import OverlayRenderer
 from app.currency_detection.tracker import NoteTracker
@@ -17,6 +16,8 @@ class LiveCurrencyTracker:
     """Coordinates detection, tracking, and classification for live currency scanning."""
 
     def __init__(self, classifier_path: str | None = None):
+        from app.currency_detection.classifier import CurrencyClassifier
+
         self.detector = NoteDetector()
         self.tracker = NoteTracker(history_size=6)
         self.classifier = CurrencyClassifier(model_path=classifier_path)
@@ -43,6 +44,41 @@ class LiveCurrencyTracker:
         avg_fake = sum(item[2] for item in self.history) / len(self.history)
         avg_real = sum(item[3] for item in self.history) / len(self.history)
         return majority_label, avg_conf, avg_fake, avg_real
+
+    def process_isolated_frame(self, frame: np.ndarray) -> Tuple[Optional[Tuple[int, int, int, int]], str, float, float, float]:
+        """Classify a single upload without changing live-tracking state."""
+        if frame is None:
+            return None, "NO NOTE", 0.0, 0.0, 0.0
+
+        bbox, _ = NoteDetector().detect(frame, None)
+        if bbox is None:
+            height, width = frame.shape[:2]
+            crop = cv2.resize(frame, (256, 256), interpolation=cv2.INTER_AREA)
+            label, confidence, fake_prob, real_prob = self.classifier.classify(crop)
+            if confidence < 0.56:
+                return None, "NO NOTE", 0.0, 0.0, 0.0
+            return (0, 0, width, height), label, confidence, fake_prob, real_prob
+
+        x, y, w, h = bbox
+        crop = frame[y:y + h, x:x + w]
+        if crop.size == 0:
+            return None, "NO NOTE", 0.0, 0.0, 0.0
+        label, confidence, fake_prob, real_prob = self.classifier.classify(crop)
+        if confidence < 0.56:
+            return bbox, "NO NOTE", 0.0, 0.0, 0.0
+        return bbox, label, confidence, fake_prob, real_prob
+
+    def _template_track(
+        self,
+        frame: np.ndarray,
+        previous_bbox: Tuple[int, int, int, int],
+        previous_template: np.ndarray,
+    ) -> Optional[Tuple[int, int, int, int]]:
+        """Compatibility helper for template-tracking tests."""
+        tracker = NoteTracker(history_size=6)
+        tracker.last_bbox = previous_bbox
+        tracker.last_template = previous_template
+        return tracker._track_with_template(frame, previous_bbox)
 
     def process_frame(self, frame: np.ndarray) -> Tuple[np.ndarray, Optional[Tuple[int, int, int, int]], str, float, float, float]:
         if frame is None:

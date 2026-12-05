@@ -49,12 +49,22 @@ class NoteTracker:
             return None
 
         gray_search = cv2.cvtColor(search_region, cv2.COLOR_BGR2GRAY)
-        template = cv2.resize(self.last_template, (max(24, prev_w), max(24, prev_h)), interpolation=cv2.INTER_AREA)
+        template_source = self.last_template
+        if template_source.ndim == 3:
+            template_source = cv2.cvtColor(template_source, cv2.COLOR_BGR2GRAY)
+        template_source = cv2.resize(template_source, (max(24, prev_w), max(24, prev_h)), interpolation=cv2.INTER_AREA)
+        template = template_source
         if template.shape[0] == 0 or template.shape[1] == 0:
             return None
 
-        result = cv2.matchTemplate(gray_search, template, cv2.TM_CCOEFF_NORMED)
-        _, max_val, _, max_loc = cv2.minMaxLoc(result)
+        if float(template_source.std()) < 1.0:
+            result = cv2.matchTemplate(gray_search, template, cv2.TM_SQDIFF_NORMED)
+            min_val, _, min_loc, _ = cv2.minMaxLoc(result)
+            max_val = 1.0 - min_val
+            max_loc = min_loc
+        else:
+            result = cv2.matchTemplate(gray_search, template, cv2.TM_CCOEFF_NORMED)
+            _, max_val, _, max_loc = cv2.minMaxLoc(result)
         if max_val < 0.18:
             return None
 
